@@ -2,12 +2,16 @@ const cors = require("cors");
 const express = require("express");
 const app = express();
 
-let users = [
-  { id: 1, name: "Rafi", city: "Barishal" },
-  { id: 2, name: "Mikasa", city: "Japan" },
-];
+const { DatabaseSync } = require("node:sqlite");
+const db = new DatabaseSync("users.db");
 
-let nextId = 3;
+db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        city TEXT NOT NULL 
+    )
+`);
 
 app.use(cors());
 app.use(express.json());
@@ -16,15 +20,11 @@ app.get("/", (req, res) => {
   res.send("API is running");
 });
 
-app.get("/users", (req, res) => {
-  res.json(users);
-});
-
 app.get("/users/:id", (req, res) => {
   const id = Number(req.params.id);
   if (Number.isNaN(id)) return res.status(400).json({ message: "Invalid id" });
 
-  const user = users.find((u) => u.id === id);
+  const user = db.prepare("SELECT * FROM users WHERE id = ?").get(id);
 
   if (!user) {
     return res.status(404).json({ message: "User not found" });
@@ -40,20 +40,23 @@ app.post("/users", (req, res) => {
     return res.status(400).json({ message: "name / city is not found" });
   }
 
-  const newUser = { id: nextId++, name, city };
-  users.push(newUser);
-  res.status(201).json(newUser);
+  const result = db
+    .prepare("INSERT INTO users (name, city) VALUES (?, ?)")
+    .run(name, city);
+
+  res.status(201).json({ id: result.lastInsertRowid, name, city });
 });
 
 app.delete("/users/:id", (req, res) => {
   const id = Number(req.params.id);
-
   if (Number.isNaN(id)) return res.status(400).json({ message: "Invalid id" });
 
-  const index = users.findIndex((u) => u.id === id);
-  if (index === -1) return res.status(404).json({ message: "User not found" });
+  const result = db.prepare("DELETE FROM users WHERE id = ?").run(id);
 
-  users.splice(index, 1);
+  if (result.changes === 0) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
   res.status(204).send();
 });
 
