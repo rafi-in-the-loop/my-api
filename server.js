@@ -20,6 +20,11 @@ app.get("/", (req, res) => {
   res.send("API is running");
 });
 
+app.get("/users", (req, res) => {
+  const rows = db.prepare("SELECT * FROM users").all();
+  res.json(rows);
+});
+
 app.get("/users/:id", (req, res) => {
   const id = Number(req.params.id);
   if (Number.isNaN(id)) return res.status(400).json({ message: "Invalid id" });
