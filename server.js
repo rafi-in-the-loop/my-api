@@ -52,6 +52,23 @@ app.post("/users", (req, res) => {
   res.status(201).json({ id: result.lastInsertRowid, name, city });
 });
 
+app.put("/users/:id", (req, res) => {
+  const id = Number(req.params.id);
+  if (Number.isNaN(id)) return res.status(400).json({ message: "Invalid id" });
+
+  const { name, city } = req.body;
+
+  if (!name || !city) {
+    return res.status(400).json({ message: "name / city is not found" });
+  }
+
+  const result = db
+    .prepare("UPDATE users SET name = ?, city = ? WHERE id = ?")
+    .run(name, city, id);
+
+  res.json({ id, name, city });
+});
+
 app.delete("/users/:id", (req, res) => {
   const id = Number(req.params.id);
   if (Number.isNaN(id)) return res.status(400).json({ message: "Invalid id" });
