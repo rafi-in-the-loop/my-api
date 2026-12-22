@@ -13,6 +13,14 @@ db.exec(`
     )
 `);
 
+const count = db.prepare("SELECT COUNT(*) AS total FROM users").get();
+
+if (count.total === 0) {
+  const insert = db.prepare("INSERT INTO users (name, city) VALUES (?, ?)");
+  insert.run("Rafi", "Barishal");
+  insert.run("Riruru", "Mechatopia");
+}
+
 app.use(
   cors({
     origin: process.env.FRONTEND_URL || "http://localhost:5173",
