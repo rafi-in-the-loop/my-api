@@ -3,7 +3,7 @@ const express = require("express");
 const app = express();
 
 const { DatabaseSync } = require("node:sqlite");
-const db = new DatabaseSync("users.db");
+const db = new DatabaseSync(process.env.DB_PATH || "users.db");
 
 db.exec(`
     CREATE TABLE IF NOT EXISTS users (
@@ -13,7 +13,11 @@ db.exec(`
     )
 `);
 
-app.use(cors());
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL || "http://localhost:5173",
+  }),
+);
 app.use(express.json());
 
 app.get("/", (req, res) => {
@@ -82,6 +86,8 @@ app.delete("/users/:id", (req, res) => {
   res.status(204).send();
 });
 
+const PORT = process.env.PORT || 3000;
+
 app.listen(3000, () => {
-  console.log("Server running on http://localhost:3000");
+  console.log(`Server running on port ${PORT}`);
 });
