@@ -4,6 +4,13 @@ A small REST API for managing users. Built with Node.js, Express and SQLite.
 
 The frontend for this API is in the [user-app](https://github.com/rafi-in-the-loop/user-app) repository.
 
+## Live API
+
+- **Base URL:** https://my-api-y34t.onrender.com
+- **Users Endpoint:** https://my-api-y34t.onrender.com/users
+
+> **Note:** Hosted on Render's free tier (cold starts may take ~1 minute). SQLite data resets to default sample users whenever the instance restarts.
+
 ## Features
 
 - Full CRUD: create, read, update and delete users
